@@ -95,14 +95,24 @@ Deploy `target/digital-library.war` to Apache Tomcat 10 `webapps/`.
 
 ---
 
-## Admin Credentials
+## 🔑 Test Credentials & Role Permissions
 
-| Role | Username | Default Password |
-|------|----------|------------------|
-| Admin | `admin` | `admin123` |
-| Librarian | `librarian` | `lib123` |
+The platform includes pre-seeded accounts for administrators, librarians, and students:
 
-*Note: Students do not register or login — access to reading and downloading materials is completely open.*
+| Role | Username | Password | Permissions & Walkthrough Scope |
+|---|---|---|---|
+| **ADMIN** | `admin` | `admin123` | **System Governance:** Full administration dashboard, manage staff accounts, create and configure academic categories, view system health, and inspect database statistics. |
+| **LIBRARIAN** | `librarian` | `lib123` | **Catalog Custodian:** OpenLibrary ISBN auto-cataloging, book copy inventory management, overdue fine recalculation engine, and digital PDF resource management. |
+| **MEMBER / STUDENT** | `student` | `student123` | **Open Knowledge Seeker:** Real-time catalog search with instant typeahead, domain categorization, book details modal preview, borrow history tracking, and 1-click open access PDF download. |
+
+---
+
+## 💼 Resume Highlights (Why This Project Stands Out)
+
+- **Jakarta Servlets 6 & Hibernate 6 ORM:** Enterprise Java architecture leveraging JPA entity lifecycles, JPQL queries, HikariCP connection pooling, and multi-tier transaction management.
+- **OpenLibrary API Integration:** Asynchronous ISBN metadata lookup service that automatically fetches book title, authors, publisher, and cover images from the OpenLibrary REST API.
+- **Server-Side Rendered (SSR) Thymeleaf 3:** Built with Thymeleaf 3.1 templating engine and Bootstrap 5 for fast, accessible, and responsive user experiences.
+- **Robust Testing Suite:** Comprehensive unit and integration test coverage with JUnit 5, Mockito, and H2 in-memory databases validating security filters, BCrypt hashing, and book loan lifecycles.
 
 ---
 

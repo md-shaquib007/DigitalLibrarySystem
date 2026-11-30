@@ -54,6 +54,18 @@ public class DataInitializer implements ServletContextListener {
             librarian.setEmail("librarian@college.edu");
             librarian.setRole(Role.LIBRARIAN);
             userRepo.save(librarian);
+            log.info("Default librarian created (librarian / lib123)");
+        }
+
+        if (userRepo.findByUsername("student").isEmpty()) {
+            User student = new User();
+            student.setUsername("student");
+            student.setPassword(PasswordUtil.hash("student123"));
+            student.setFullName("Rohan Sharma");
+            student.setEmail("student@college.edu");
+            student.setRole(Role.MEMBER);
+            userRepo.save(student);
+            log.info("Default student created (student / student123)");
         }
 
         if (categoryRepo.count() == 0) {
@@ -116,6 +128,30 @@ public class DataInitializer implements ServletContextListener {
             htmlCss.setTags("HTML, CSS, Web Development, Frontend");
             htmlCss.setCategory(tech);
             bookRepo.save(htmlCss);
+
+            Book cloudBook = new Book();
+            cloudBook.setTitle("Cloud Native Architecture with AWS and Kubernetes");
+            cloudBook.setIsbn("978-0134685991");
+            cloudBook.setDescription("Enterprise blueprint for designing highly resilient microservices using Docker, Kubernetes, and AWS cloud native patterns.");
+            cloudBook.setEdition("1st Edition");
+            cloudBook.setTotalCopies(4);
+            cloudBook.setAvailableCopies(4);
+            cloudBook.setTags("Cloud, AWS, Kubernetes, Docker, Microservices, DevOps");
+            cloudBook.setCategory(tech);
+            cloudBook.setPublisher(oreilly);
+            bookRepo.save(cloudBook);
+
+            Book mlBook = new Book();
+            mlBook.setTitle("Hands-On Machine Learning with Python");
+            mlBook.setIsbn("978-1492032649");
+            mlBook.setDescription("Practical guide to building intelligent systems using Scikit-Learn, Keras, and TensorFlow.");
+            mlBook.setEdition("3rd Edition");
+            mlBook.setTotalCopies(3);
+            mlBook.setAvailableCopies(3);
+            mlBook.setTags("AI, Machine Learning, Python, TensorFlow, Deep Learning");
+            mlBook.setCategory(tech);
+            mlBook.setPublisher(oreilly);
+            bookRepo.save(mlBook);
         }
 
         if (hacking != null) {
