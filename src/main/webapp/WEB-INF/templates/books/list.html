@@ -85,20 +85,21 @@
     <nav th:if="${pageResult.totalPages > 1}" class="mt-4">
         <ul class="pagination justify-content-center">
             <li class="page-item" th:classappend="${!pageResult.hasPrevious()} ? 'disabled'">
-                <a class="page-link" th:href="@{/books(page=${pageResult.currentPage - 1}, keyword=${search.keyword}, categoryId=${search.categoryId})}">Previous</a>
+                <a class="page-link" th:href="@{/books(page=${pageResult.currentPage - 1}, keyword=${search.keyword}, categoryId=${search.categoryId}, authorId=${search.authorId}, publisherId=${search.publisherId}, availableOnly=${search.availableOnly}, digitalOnly=${search.digitalOnly}, sortBy=${search.sortBy}, sortDir=${search.sortDir})}">Previous</a>
             </li>
             <li class="page-item" th:each="i : ${#numbers.sequence(0, pageResult.totalPages - 1)}"
                 th:classappend="${i == pageResult.currentPage} ? 'active'">
-                <a class="page-link" th:href="@{/books(page=${i}, keyword=${search.keyword}, categoryId=${search.categoryId})}"
+                <a class="page-link" th:href="@{/books(page=${i}, keyword=${search.keyword}, categoryId=${search.categoryId}, authorId=${search.authorId}, publisherId=${search.publisherId}, availableOnly=${search.availableOnly}, digitalOnly=${search.digitalOnly}, sortBy=${search.sortBy}, sortDir=${search.sortDir})}"
                    th:text="${i + 1}">1</a>
             </li>
             <li class="page-item" th:classappend="${!pageResult.hasNext()} ? 'disabled'">
-                <a class="page-link" th:href="@{/books(page=${pageResult.currentPage + 1}, keyword=${search.keyword}, categoryId=${search.categoryId})}">Next</a>
+                <a class="page-link" th:href="@{/books(page=${pageResult.currentPage + 1}, keyword=${search.keyword}, categoryId=${search.categoryId}, authorId=${search.authorId}, publisherId=${search.publisherId}, availableOnly=${search.availableOnly}, digitalOnly=${search.digitalOnly}, sortBy=${search.sortBy}, sortDir=${search.sortDir})}">Next</a>
             </li>
         </ul>
     </nav>
     <!-- Dynamic Quick Preview Modal -->
-    <div class="modal fade" id="quickPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="quickPreviewModal" tabindex="-1" aria-hidden="true"
+         th:attr="data-books-base=@{/books/}">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header border-0 pb-0">
@@ -128,8 +129,10 @@
         document.getElementById('modalCopies').textContent = col.getAttribute('data-copies') || '0';
         document.getElementById('modalDesc').textContent = col.getAttribute('data-desc') || 'No description available.';
         const id = col.getAttribute('data-id');
-        document.getElementById('modalDetailLink').href = '/books/' + id;
-        const modal = new bootstrap.Modal(document.getElementById('quickPreviewModal'));
+        const modalEl = document.getElementById('quickPreviewModal');
+        const booksBase = (modalEl && modalEl.getAttribute('data-books-base')) || '/books/';
+        document.getElementById('modalDetailLink').href = booksBase + id;
+        const modal = new bootstrap.Modal(modalEl);
         modal.show();
     }
 

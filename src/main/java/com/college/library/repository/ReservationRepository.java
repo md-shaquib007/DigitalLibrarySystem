@@ -21,7 +21,17 @@ public class ReservationRepository extends BaseRepository {
     }
 
     public Optional<Reservation> findById(Long id) {
-        return executeReadOnly(session -> Optional.ofNullable(session.get(Reservation.class, id)));
+        return executeReadOnly(session -> {
+            String hql = """
+                FROM Reservation r
+                JOIN FETCH r.user u
+                JOIN FETCH r.book b
+                WHERE r.id = :id
+                """;
+            return session.createQuery(hql, Reservation.class)
+                    .setParameter("id", id)
+                    .uniqueResultOptional();
+        });
     }
 
     public Optional<Reservation> findPendingByUserAndBook(Long userId, Long bookId) {
@@ -43,7 +53,7 @@ public class ReservationRepository extends BaseRepository {
             String hql = """
                 FROM Reservation r
                 JOIN FETCH r.book b
-                JOIN FETCH b.category
+                LEFT JOIN FETCH b.category
                 WHERE r.user.id = :userId
                 ORDER BY r.reservedAt DESC
                 """;
@@ -59,6 +69,7 @@ public class ReservationRepository extends BaseRepository {
                 FROM Reservation r
                 JOIN FETCH r.user u
                 JOIN FETCH r.book b
+                LEFT JOIN FETCH b.category
                 WHERE r.status = :status
                 ORDER BY r.reservedAt
                 """;

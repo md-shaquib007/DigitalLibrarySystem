@@ -59,7 +59,8 @@ public class BorrowServlet extends BaseServlet {
                 String[] parts = pathInfo.split("/");
                 if (parts.length >= 2) {
                     Long borrowId = parseLong(parts[1]);
-                    borrowService.returnBook(borrowId);
+                    boolean isStaff = currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.LIBRARIAN;
+                    borrowService.returnBook(borrowId, currentUser.getId(), isStaff);
                     setFlashMessage(request, "success", "Book returned successfully!");
                 }
             } else {

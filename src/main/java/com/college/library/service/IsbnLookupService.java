@@ -33,7 +33,7 @@ public class IsbnLookupService {
             return result;
         }
 
-        String isbn = rawIsbn.replaceAll("[^0-9X-x]", "");
+        String isbn = rawIsbn.replaceAll("[^0-9Xx]", "");
         if (isbn.isBlank()) {
             return result;
         }
@@ -58,9 +58,9 @@ public class IsbnLookupService {
                 if (json.has("description")) {
                     JsonElement descElem = json.get("description");
                     if (descElem.isJsonObject() && descElem.getAsJsonObject().has("value")) {
-                        result.put("description", descElem.getAsJsonObject().get("value").getAsString());
+                        result.put("description", truncateDescription(descElem.getAsJsonObject().get("value").getAsString()));
                     } else if (descElem.isJsonPrimitive()) {
-                        result.put("description", descElem.getAsString());
+                        result.put("description", truncateDescription(descElem.getAsString()));
                     }
                 }
                 if (json.has("publishers") && json.get("publishers").isJsonArray()) {
@@ -103,7 +103,7 @@ public class IsbnLookupService {
                             result.put("title", volumeInfo.get("title").getAsString());
                         }
                         if (volumeInfo.has("description")) {
-                            result.put("description", volumeInfo.get("description").getAsString());
+                            result.put("description", truncateDescription(volumeInfo.get("description").getAsString()));
                         }
                         if (volumeInfo.has("publisher")) {
                             result.put("publisher", volumeInfo.get("publisher").getAsString());
@@ -126,5 +126,10 @@ public class IsbnLookupService {
         }
 
         return result;
+    }
+
+    private String truncateDescription(String desc) {
+        if (desc == null) return "";
+        return desc.length() > 2000 ? desc.substring(0, 1997) + "..." : desc;
     }
 }

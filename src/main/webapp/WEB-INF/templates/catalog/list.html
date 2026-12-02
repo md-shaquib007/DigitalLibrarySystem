@@ -68,7 +68,10 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">Save</button>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary w-100">Save</button>
+                            <button type="button" class="btn btn-outline-secondary" id="resetCatalogBtn" onclick="resetCatalogForm()">Clear</button>
+                        </div>
                     </form>
                 </div>
             </div>
@@ -96,6 +99,15 @@
                             <td th:if="${type == 'authors'}" th:text="${#strings.abbreviate(item.bio, 50)}">Bio</td>
                             <td th:if="${type == 'publishers'}" th:text="${item.website}">Web</td>
                             <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                        th:attr="data-id=${item.id},
+                                                 data-name=${item.name},
+                                                 data-description=${type == 'categories' ? item.description : ''},
+                                                 data-icon=${type == 'categories' ? item.icon : ''},
+                                                 data-bio=${type == 'authors' ? item.bio : ''},
+                                                 data-address=${type == 'publishers' ? item.address : ''},
+                                                 data-website=${type == 'publishers' ? item.website : ''}"
+                                        onclick="editCatalogItem(this)">Edit</button>
                                 <form th:action="@{/catalog}" method="post" class="d-inline"
                                       onsubmit="return confirm('Delete this item?')">
                                     <input type="hidden" name="action" value="delete"/>
@@ -111,5 +123,30 @@
             </div>
         </div>
     </div>
+    <script>
+    function editCatalogItem(btn) {
+        document.getElementById('editId').value = btn.getAttribute('data-id') || '';
+        const nameEl = document.getElementById('editName');
+        if (nameEl) nameEl.value = btn.getAttribute('data-name') || '';
+        const descEl = document.getElementById('editDescription');
+        if (descEl) descEl.value = btn.getAttribute('data-description') || '';
+        const iconEl = document.getElementById('editIcon');
+        if (iconEl) iconEl.value = btn.getAttribute('data-icon') || '';
+        const bioEl = document.getElementById('editBio');
+        if (bioEl) bioEl.value = btn.getAttribute('data-bio') || '';
+        const addrEl = document.getElementById('editAddress');
+        if (addrEl) addrEl.value = btn.getAttribute('data-address') || '';
+        const webEl = document.getElementById('editWebsite');
+        if (webEl) webEl.value = btn.getAttribute('data-website') || '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function resetCatalogForm() {
+        document.getElementById('editId').value = '';
+        ['editName','editDescription','editIcon','editBio','editAddress','editWebsite'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+    }
+    </script>
 </section>
 </html>

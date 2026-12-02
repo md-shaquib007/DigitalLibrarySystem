@@ -25,12 +25,17 @@
                                    th:value="${dto != null ? dto.title : ''}"/>
                         </div>
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-4 mb-3">
                                 <label class="form-label">Edition</label>
                                 <input type="text" name="edition" class="form-control" placeholder="e.g. 2nd Edition"
                                        th:value="${dto != null ? dto.edition : ''}"/>
                             </div>
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Total Copies *</label>
+                                <input type="number" name="totalCopies" class="form-control" min="1" required
+                                       th:value="${dto != null ? dto.totalCopies : 1}"/>
+                            </div>
+                            <div class="col-md-4 mb-3">
                                 <label class="form-label">Category *</label>
                                 <select name="categoryId" class="form-select" required>
                                     <option value="">Select category</option>
@@ -100,7 +105,7 @@
             btn.disabled = true;
             status.innerHTML = '<span class="text-primary"><span class="spinner-border spinner-border-sm me-1"></span>Fetching book metadata...</span>';
 
-            fetch('/books/lookup?isbn=' + encodeURIComponent(isbn))
+            fetch(/*[[@{/books/lookup}]]*/ '/books/lookup' + '?isbn=' + encodeURIComponent(isbn))
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
                     btn.disabled = false;

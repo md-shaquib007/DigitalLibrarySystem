@@ -57,7 +57,8 @@ public class AuthFilter implements Filter {
             return true;
         }
         if (fullPath.startsWith("/books")) {
-            if (fullPath.endsWith("/new") || fullPath.contains("/edit") || fullPath.contains("/delete")) {
+            if (fullPath.endsWith("/new") || fullPath.equals("/books/lookup")
+                    || fullPath.contains("/edit") || fullPath.contains("/delete")) {
                 return true;
             }
             if ("POST".equalsIgnoreCase(method) &&

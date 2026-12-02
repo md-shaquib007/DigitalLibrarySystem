@@ -23,20 +23,23 @@ public final class HibernateUtil {
                 }
             } catch (Exception ignored) {}
 
-            String envUrl = System.getenv("neonDbUrl") != null ? System.getenv("neonDbUrl")
-                    : (System.getenv("NEON_DB_URL") != null ? System.getenv("NEON_DB_URL")
-                    : (props.getProperty("neonDbUrl") != null ? props.getProperty("neonDbUrl")
-                    : (System.getenv("dbUrl") != null ? System.getenv("dbUrl")
-                    : (System.getenv("jdbcUrl") != null ? System.getenv("jdbcUrl")
-                    : (System.getenv("JDBC_URL") != null ? System.getenv("JDBC_URL")
-                    : (System.getenv("DB_URL") != null ? System.getenv("DB_URL")
-                    : props.getProperty("dbUrl", props.getProperty("db.url", null))))))));
+            String envUrl = firstNonBlank(
+                    System.getenv("dbUrl"),
+                    System.getenv("jdbcUrl"),
+                    System.getenv("JDBC_URL"),
+                    System.getenv("DB_URL"),
+                    props.getProperty("dbUrl"),
+                    props.getProperty("db.url"),
+                    System.getenv("neonDbUrl"),
+                    System.getenv("NEON_DB_URL"),
+                    props.getProperty("neonDbUrl")
+            );
 
-            String envHost = System.getenv("dbHost") != null ? System.getenv("dbHost") : System.getenv("DB_HOST");
-            String envPort = System.getenv("dbPort") != null ? System.getenv("dbPort") : System.getenv("DB_PORT");
-            String envName = System.getenv("dbName") != null ? System.getenv("dbName") : System.getenv("DB_NAME");
+            String envHost = firstNonBlank(System.getenv("dbHost"), System.getenv("DB_HOST"));
+            String envPort = firstNonBlank(System.getenv("dbPort"), System.getenv("DB_PORT"));
+            String envName = firstNonBlank(System.getenv("dbName"), System.getenv("DB_NAME"));
 
-            if (envUrl != null && !envUrl.isBlank()) {
+            if (envUrl != null) {
                 if (envUrl.startsWith("postgres://")) {
                     envUrl = "jdbc:postgresql://" + envUrl.substring(11);
                 } else if (envUrl.startsWith("postgresql://")) {
@@ -47,10 +50,10 @@ public final class HibernateUtil {
                     cfg.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
                     cfg.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");
                 }
-            } else if (envHost != null && !envHost.isBlank()) {
-                String port = (envPort != null && !envPort.isBlank()) ? envPort : "3306";
-                String name = (envName != null && !envName.isBlank()) ? envName : "digital_library";
-                cfg.setProperty("hibernate.connection.url", "jdbc:mysql://" + envHost + ":" + port + "/" + name + "?useSSL=false&allowPublicKeyRetrieval=true");
+            } else if (envHost != null) {
+                String port = envPort != null ? envPort : "3306";
+                String name = envName != null ? envName : "digital_library";
+                cfg.setProperty("hibernate.connection.url", "jdbc:mysql://" + envHost + ":" + port + "/" + name + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
             }
 
             String envUser = System.getenv("dbUsername") != null ? System.getenv("dbUsername")
@@ -74,6 +77,15 @@ public final class HibernateUtil {
             log.error("Failed to initialize Hibernate SessionFactory", e);
             throw new ExceptionInInitializerError(e);
         }
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v.trim();
+            }
+        }
+        return null;
     }
 
     public static SessionFactory getSessionFactory() {

@@ -43,18 +43,25 @@ public class CatalogServlet extends BaseServlet {
             throws ServletException, IOException {
         String action = request.getParameter("action");
         String type = request.getParameter("type");
-
-        try {
-            switch (action) {
-                case "save" -> saveItem(request, type);
-                case "delete" -> deleteItem(request, type);
-            }
-            setFlashMessage(request, "success", "Operation completed successfully!");
-        } catch (LibraryException e) {
-            setFlashMessage(request, "danger", e.getMessage());
+        if (type == null || type.isBlank()) {
+            type = "categories";
         }
 
-        redirect(response, "/catalog?type=" + (type != null ? type : "categories"));
+        try {
+            if ("save".equals(action)) {
+                saveItem(request, type);
+                setFlashMessage(request, "success", "Operation completed successfully!");
+            } else if ("delete".equals(action)) {
+                deleteItem(request, type);
+                setFlashMessage(request, "success", "Operation completed successfully!");
+            } else {
+                setFlashMessage(request, "danger", "Invalid action specified.");
+            }
+        } catch (Exception e) {
+            setFlashMessage(request, "danger", e.getMessage() != null ? e.getMessage() : "Unable to complete catalog operation (item may still be referenced by books).");
+        }
+
+        redirect(response, "/catalog?type=" + type);
     }
 
     private void saveItem(HttpServletRequest request, String type) {

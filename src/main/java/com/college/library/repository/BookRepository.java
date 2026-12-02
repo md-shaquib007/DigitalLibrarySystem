@@ -5,6 +5,7 @@ import com.college.library.dto.PageResult;
 import com.college.library.entity.Book;
 import com.college.library.exception.ResourceNotFoundException;
 import jakarta.persistence.criteria.*;
+import org.hibernate.Hibernate;
 import org.hibernate.Session;
 
 import java.util.ArrayList;
@@ -60,6 +61,8 @@ public class BookRepository extends BaseRepository {
                     .setFirstResult(search.getPage() * search.getSize())
                     .setMaxResults(search.getSize())
                     .list();
+
+            books.forEach(b -> Hibernate.initialize(b.getAuthors()));
 
             CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
             Root<Book> countRoot = countQuery.from(Book.class);

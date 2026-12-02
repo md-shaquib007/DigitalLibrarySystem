@@ -26,7 +26,18 @@ public class BorrowRepository extends BaseRepository {
     }
 
     public Optional<BorrowRecord> findById(Long id) {
-        return executeReadOnly(session -> Optional.ofNullable(session.get(BorrowRecord.class, id)));
+        return executeReadOnly(session -> {
+            String hql = """
+                FROM BorrowRecord br
+                JOIN FETCH br.book b
+                JOIN FETCH br.user u
+                LEFT JOIN FETCH br.fine f
+                WHERE br.id = :id
+                """;
+            return session.createQuery(hql, BorrowRecord.class)
+                    .setParameter("id", id)
+                    .uniqueResultOptional();
+        });
     }
 
     public Optional<BorrowRecord> findActiveBorrow(Long userId, Long bookId) {
@@ -48,7 +59,8 @@ public class BorrowRepository extends BaseRepository {
             String hql = """
                 FROM BorrowRecord br
                 JOIN FETCH br.book b
-                JOIN FETCH b.category
+                LEFT JOIN FETCH b.category
+                LEFT JOIN FETCH br.fine
                 WHERE br.user.id = :userId
                 ORDER BY br.borrowDate DESC
                 """;
@@ -64,6 +76,8 @@ public class BorrowRepository extends BaseRepository {
                 FROM BorrowRecord br
                 JOIN FETCH br.user u
                 JOIN FETCH br.book b
+                LEFT JOIN FETCH b.category
+                LEFT JOIN FETCH br.fine
                 WHERE br.status = :status
                 ORDER BY br.dueDate
                 """;

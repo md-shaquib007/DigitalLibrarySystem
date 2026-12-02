@@ -58,12 +58,20 @@ public class BorrowService {
     }
 
     public BorrowRecord returnBook(Long borrowId) {
+        return returnBook(borrowId, null, true);
+    }
+
+    public BorrowRecord returnBook(Long borrowId, Long callerUserId, boolean isStaff) {
         if (borrowId == null) {
             throw new ValidationException("Borrow ID is required");
         }
 
         BorrowRecord record = borrowRepository.findById(borrowId)
                 .orElseThrow(() -> new ResourceNotFoundException("Borrow record not found"));
+
+        if (!isStaff && (record.getUser() == null || !record.getUser().getId().equals(callerUserId))) {
+            throw new ValidationException("You do not have permission to return another user's borrowed book");
+        }
 
         if (record.getStatus() == BorrowStatus.RETURNED) {
             throw new ValidationException("Book already returned");

@@ -41,8 +41,10 @@ public class DownloadServlet extends BaseServlet {
             return;
         }
 
+        String safeFileName = (book.getFileName() != null ? book.getFileName() : "book.pdf")
+                .replaceAll("[\\r\\n\"\\\\]", "_");
         response.setContentType("application/pdf");
-        response.setHeader("Content-Disposition", "attachment; filename=\"" + book.getFileName() + "\"");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + safeFileName + "\"");
         response.setContentLengthLong(Files.size(filePath));
 
         try (OutputStream out = response.getOutputStream()) {

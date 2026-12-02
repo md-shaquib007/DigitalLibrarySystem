@@ -18,123 +18,551 @@
             --border: #e2e8f0;
             --radius: 12px;
         }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; }
         .container { width: calc(100% - 2rem); max-width: 1200px; margin: 0 auto; }
-        .navbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 0; sticky; top: 0; z-index: 100; }
-        .nav-inner { display: flex; align-items: center; justify-content: space-between; }
-        .logo { font-size: 1.4rem; font-weight: 700; color: var(--primary); text-decoration: none; }
-        .hero { background: linear-gradient(135deg, var(--primary) 0%, #1e1b4b 100%); color: white; padding: 3.5rem 0; margin-bottom: 2rem; }
-        .hero h1 { font-size: 2.3rem; margin-bottom: 0.5rem; }
-        .hero p { opacity: 0.9; font-size: 1.1rem; max-width: 650px; }
-        .search-box { display: flex; gap: 0.5rem; max-width: 550px; margin-top: 1.5rem; }
-        .search-input { flex: 1; padding: 0.75rem 1rem; border: none; border-radius: 8px; font-size: 1rem; }
-        .search-btn { padding: 0.75rem 1.5rem; background: var(--primary-light); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
-        .book-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .navbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0.9rem 0; position: sticky; top: 0; z-index: 100; }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+        .logo { font-size: 1.3rem; font-weight: 700; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-actions { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; }
+        .nav-btn { padding: 0.5rem 0.9rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border); background: white; color: var(--text); }
+        .nav-btn.health { background: #eff6ff; border-color: #bfdbfe; color: var(--primary-light); }
+        .nav-btn.primary { background: var(--primary); border-color: var(--primary); color: white; }
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, #1e1b4b 100%); color: white; padding: 3rem 0; margin-bottom: 2rem; }
+        .hero h1 { font-size: clamp(1.7rem, 3.5vw, 2.3rem); margin: 0 0 0.6rem; line-height: 1.2; }
+        .hero p { opacity: 0.92; font-size: 1.05rem; max-width: 680px; margin: 0; line-height: 1.55; }
+        .search-box { display: flex; gap: 0.5rem; max-width: 580px; margin-top: 1.5rem; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 220px; padding: 0.75rem 1rem; border: none; border-radius: 8px; font-size: 1rem; }
+        .search-btn { padding: 0.75rem 1.4rem; background: var(--primary-light); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; }
+        .search-btn:hover { background: #2563eb; }
+        .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .cat-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .cat-pill { padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: white; color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+        .cat-pill.active { background: var(--primary); border-color: var(--primary); color: white; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+        .book-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.2s; display: flex; flex-direction: column; }
         .book-card:hover { transform: translateY(-4px); }
-        .book-cover { height: 200px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3.5rem; }
-        .book-body { padding: 1.25rem; }
-        .book-category { font-size: 0.75rem; font-weight: 700; color: var(--primary-light); text-transform: uppercase; margin-bottom: 0.3rem; }
-        .book-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
-        .book-author { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
-        .download-btn { width: 100%; padding: 0.6rem; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; }
+        .book-cover { height: 170px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3.2rem; }
+        .book-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+        .book-category { font-size: 0.75rem; font-weight: 700; color: var(--primary-light); text-transform: uppercase; margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+        .book-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.3rem; line-height: 1.35; }
+        .book-author { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+        .book-desc { font-size: 0.84rem; color: #475569; margin-bottom: 1rem; line-height: 1.45; flex: 1; }
+        .book-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.85rem; }
+        .badge-ok { background: #dcfce7; color: #166534; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
+        .badge-out { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
+        .card-actions { display: flex; gap: 0.5rem; }
+        .download-btn { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; font-size: 0.86rem; }
         .download-btn:hover { background: var(--primary-light); text-decoration: none; }
+        .borrow-btn { width: 100%; box-sizing: border-box; padding: 0.6rem 0.8rem; background: #0f766e; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.86rem; }
+        .borrow-btn.reserve { background: #d97706; }
+        .empty-state { display: none; text-align: center; padding: 3rem 1rem; background: white; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 200; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: white; border-radius: var(--radius); max-width: 520px; width: 100%; padding: 1.5rem; box-shadow: 0 20px 50px rgba(0,0,0,0.25); position: relative; max-height: 90vh; overflow-y: auto; }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: var(--muted); }
+        .form-field { margin-bottom: 0.9rem; }
+        .form-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+        .toast { position: fixed; bottom: 1.25rem; right: 1.25rem; background: #0f172a; color: white; padding: 0.8rem 1.2rem; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 300; display: none; font-size: 0.9rem; font-weight: 500; }
+        .demo-user-bar { display: none; align-items: center; gap: 0.6rem; background: #eff6ff; padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid #bfdbfe; font-size: 0.85rem; color: var(--primary); font-weight: 600; }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
     <nav class="navbar">
         <div class="container nav-inner">
             <a href="index.html" class="logo"><i class="fa-solid fa-book-open-reader"></i> Smart <span>Digital Library</span></a>
-            <div style="display:flex; gap:1rem; align-items:center;">
-                <a href="login" style="padding:0.5rem 1rem; border:1px solid var(--border); border-radius:6px; color:var(--text); text-decoration:none; font-weight:600;">
-                    <i class="fa-solid fa-lock"></i> Staff Login
-                </a>
-                <a href="api/health" target="_blank" style="padding:0.5rem 1rem; background:#eff6ff; border-radius:6px; color:var(--primary-light); text-decoration:none; font-weight:600;">
+            <div class="nav-actions">
+                <div class="demo-user-bar" id="userBadge">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span id="userLabel">Guest</span>
+                    <button type="button" onclick="openAccountDrawer()" style="border:none;background:#1e3a8a;color:white;border-radius:6px;padding:0.2rem 0.55rem;cursor:pointer;font-size:0.78rem;">Portal</button>
+                    <button type="button" onclick="logoutDemo()" style="border:none;background:transparent;color:#dc2626;cursor:pointer;font-size:0.78rem;font-weight:700;">Logout</button>
+                </div>
+                <button type="button" id="staffLoginBtn" class="nav-btn" onclick="openLoginModal()">
+                    <i class="fa-solid fa-lock"></i> Staff / Student Portal
+                </button>
+                <a href="api/health/" class="nav-btn health">
                     <i class="fa-solid fa-heart-pulse"></i> API Status
                 </a>
             </div>
         </div>
     </nav>
 
-    <!-- Hero -->
     <section class="hero">
         <div class="container">
-            <h1>Open Access Academic Library & PDF Repository</h1>
-            <p>Free open access textbooks, computer science guides, research papers, and technical books for college students. Zero registration required for reading or downloading.</p>
-            
-            <div class="search-box">
-                <input type="text" class="search-input" id="searchInput" placeholder="Search by book title, author, or technology..." onkeyup="filterBooks()">
-                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-            </div>
+            <h1>Open Access Academic Library &amp; PDF Repository</h1>
+            <p>Free open access textbooks, computer science guides, cybersecurity handbooks, and AI research resources for students. Preview, download study guides, or test library borrowing live.</p>
+
+            <form class="search-box" onsubmit="filterBooks(); return false;">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search by title, author, category, ISBN, or tag..." oninput="filterBooks()">
+                <button type="submit" class="search-btn" onclick="filterBooks()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            </form>
         </div>
     </section>
 
-    <!-- Catalog Grid -->
     <main class="container" style="margin-bottom: 3rem;">
-        <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--primary);"><i class="fa-solid fa-layer-group"></i> Featured Technical Collections</h2>
-        
-        <div class="grid" id="bookGrid">
-            <div class="book-card">
-                <div class="book-cover" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
-                    <i class="fa-brands fa-java"></i>
-                </div>
-                <div class="book-body">
-                    <div class="book-category">Computer Science</div>
-                    <div class="book-title">Java Enterprise Applications & Architecture</div>
-                    <div class="book-author">By Prof. E. Chen</div>
-                    <a href="download/1" class="download-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
-                </div>
+        <div class="toolbar">
+            <h2 style="font-size: 1.4rem; margin: 0; color: var(--primary);"><i class="fa-solid fa-layer-group"></i> Featured Academic Collections</h2>
+            <div class="cat-pills" id="categoryPills">
+                <button type="button" class="cat-pill active" data-cat="ALL" onclick="selectCategory('ALL', this)">All Books</button>
+                <button type="button" class="cat-pill" data-cat="Technology" onclick="selectCategory('Technology', this)">Technology</button>
+                <button type="button" class="cat-pill" data-cat="Ethical Hacking" onclick="selectCategory('Ethical Hacking', this)">Ethical Hacking</button>
+                <button type="button" class="cat-pill" data-cat="Marketing" onclick="selectCategory('Marketing', this)">Marketing</button>
             </div>
+        </div>
 
-            <div class="book-card">
-                <div class="book-cover" style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div class="book-body">
-                    <div class="book-category">Ethical Hacking</div>
-                    <div class="book-title">Ethical Hacking Fundamentals & Defense</div>
-                    <div class="book-author">By Dr. A. Adams</div>
-                    <a href="download/2" class="download-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
-                </div>
-            </div>
-
-            <div class="book-card">
-                <div class="book-cover" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-                <div class="book-body">
-                    <div class="book-category">Product Management</div>
-                    <div class="book-title">Modern Product Management & Agile</div>
-                    <div class="book-author">By R. Davis</div>
-                    <a href="download/3" class="download-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
-                </div>
-            </div>
-
-            <div class="book-card">
-                <div class="book-cover" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);">
-                    <i class="fa-solid fa-brain"></i>
-                </div>
-                <div class="book-body">
-                    <div class="book-category">Artificial Intelligence</div>
-                    <div class="book-title">Machine Learning & Neural Networks</div>
-                    <div class="book-author">By Dr. S. K. Patel</div>
-                    <a href="download/4" class="download-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</a>
-                </div>
-            </div>
+        <div class="grid" id="bookGrid"></div>
+        <div class="empty-state" id="emptyState">
+            <i class="fa-solid fa-book-open" style="font-size:2.2rem;margin-bottom:0.5rem;"></i>
+            <p style="margin:0 0 0.75rem;">No books match your search filter.</p>
+            <button type="button" class="nav-btn primary" onclick="resetSearch()">Reset Filters</button>
         </div>
     </main>
 
+    <!-- Book Quick Preview Modal -->
+    <div class="modal-backdrop" id="previewModal">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeModal('previewModal')">&times;</button>
+            <div class="book-category" id="pmCat"></div>
+            <h3 id="pmTitle" style="margin:0.25rem 0 0.5rem;color:var(--primary);"></h3>
+            <p id="pmMeta" style="font-size:0.85rem;color:var(--muted);margin:0 0 0.9rem;"></p>
+            <p id="pmDesc" style="font-size:0.95rem;line-height:1.55;color:#334155;margin-bottom:1.25rem;"></p>
+            <div id="pmActions" style="display:flex;gap:0.6rem;"></div>
+        </div>
+    </div>
+
+    <!-- Staff / Student Login & Demo Portal Modal -->
+    <div class="modal-backdrop" id="loginModal">
+        <div class="modal-box">
+            <button type="button" class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            <h3 style="margin:0 0 0.35rem;color:var(--primary);"><i class="fa-solid fa-shield-halved"></i> Library Portal Sign In</h3>
+            <p style="font-size:0.85rem;color:var(--muted);margin:0 0 1rem;">Sign in with seeded credentials or use a quick demo role below to manage catalog books, borrows, and reservations.</p>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <button type="button" class="cat-pill" onclick="quickLogin('admin', 'admin123', 'ADMIN', 'Library Administrator')">Demo Admin</button>
+                <button type="button" class="cat-pill" onclick="quickLogin('librarian', 'lib123', 'LIBRARIAN', 'College Librarian')">Demo Librarian</button>
+                <button type="button" class="cat-pill" onclick="quickLogin('student', 'student123', 'MEMBER', 'Rohan Sharma (Student)')">Demo Student</button>
+            </div>
+            <form onsubmit="handlePortalLogin(event)">
+                <div class="form-field">
+                    <label for="loginUsername">Username</label>
+                    <input id="loginUsername" type="text" placeholder="admin / librarian / student" required>
+                </div>
+                <div class="form-field">
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" placeholder="admin123 / lib123 / student123" required>
+                </div>
+                <div id="loginErr" style="color:#dc2626;font-size:0.84rem;margin-bottom:0.75rem;display:none;"></div>
+                <button type="submit" class="download-btn" style="padding:0.7rem;">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Authenticated Portal Drawer Modal (My Borrows / Staff Add Book) -->
+    <div class="modal-backdrop" id="portalModal">
+        <div class="modal-box" style="max-width:640px;">
+            <button type="button" class="modal-close" onclick="closeModal('portalModal')">&times;</button>
+            <h3 id="portalTitle" style="margin:0 0 0.75rem;color:var(--primary);">My Library Activity</h3>
+            <div id="portalContent"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMsg"></div>
+
     <script>
-        function filterBooks() {
-            const q = document.getElementById('searchInput').value.toLowerCase();
-            const cards = document.querySelectorAll('#bookGrid .book-card');
-            cards.forEach(card => {
-                const text = card.innerText.toLowerCase();
-                card.style.display = text.includes(q) ? 'block' : 'none';
+        const SEED_BOOKS = [
+            {
+                id: 1,
+                category: 'Technology',
+                title: 'Full Stack Development with MERN',
+                author: 'Robert C. Martin',
+                edition: '2nd Edition',
+                isbn: '978-1234567890',
+                totalCopies: 5,
+                availableCopies: 5,
+                tags: 'MERN, React, Node.js, MongoDB, Express, Full Stack',
+                gradient: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                icon: 'fa-brands fa-react',
+                description: 'Complete guide to MongoDB, Express, React, and Node.js for building modern scalable web applications.'
+            },
+            {
+                id: 2,
+                category: 'Technology',
+                title: 'HTML & CSS: Design and Build Websites',
+                author: 'Editorial Faculty',
+                edition: '1st Edition',
+                isbn: '978-1118008188',
+                totalCopies: 3,
+                availableCopies: 3,
+                tags: 'HTML, CSS, Web Development, Frontend',
+                gradient: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+                icon: 'fa-solid fa-code',
+                description: 'Learn HTML5 and CSS3 from scratch with structured layout exercises for responsive frontends.'
+            },
+            {
+                id: 3,
+                category: 'Technology',
+                title: 'Cloud Native Architecture with AWS and Kubernetes',
+                author: "O'Reilly Cloud Team",
+                edition: '1st Edition',
+                isbn: '978-0134685991',
+                totalCopies: 4,
+                availableCopies: 4,
+                tags: 'Cloud, AWS, Kubernetes, Docker, Microservices, DevOps',
+                gradient: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                icon: 'fa-solid fa-cloud',
+                description: 'Enterprise blueprint for designing highly resilient microservices using Docker, Kubernetes, and AWS cloud native patterns.'
+            },
+            {
+                id: 4,
+                category: 'Technology',
+                title: 'Hands-On Machine Learning with Python',
+                author: 'Dr. S. K. Patel',
+                edition: '3rd Edition',
+                isbn: '978-1492032649',
+                totalCopies: 3,
+                availableCopies: 3,
+                tags: 'AI, Machine Learning, Python, TensorFlow, Deep Learning',
+                gradient: 'linear-gradient(135deg, #ea580c 0%, #c2410c 100%)',
+                icon: 'fa-solid fa-brain',
+                description: 'Practical guide to building intelligent systems using Scikit-Learn, Keras, and TensorFlow.'
+            },
+            {
+                id: 5,
+                category: 'Ethical Hacking',
+                title: "The Web Application Hacker's Handbook",
+                author: 'Dr. A. Adams',
+                edition: '2nd Edition',
+                isbn: '978-1118026472',
+                totalCopies: 2,
+                availableCopies: 2,
+                tags: 'Ethical Hacking, Security, Penetration Testing, OWASP',
+                gradient: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)',
+                icon: 'fa-solid fa-shield-halved',
+                description: 'Finding and exploiting security flaws in web applications. Essential reading for cybersecurity and OWASP defense courses.'
+            },
+            {
+                id: 6,
+                category: 'Marketing',
+                title: 'Digital Marketing for Dummies',
+                author: 'R. Davis',
+                edition: '2nd Edition',
+                isbn: '978-1119660484',
+                totalCopies: 4,
+                availableCopies: 4,
+                tags: 'Marketing, SEO, Social Media, Digital Strategy',
+                gradient: 'linear-gradient(135deg, #db2777 0%, #9d174d 100%)',
+                icon: 'fa-solid fa-chart-line',
+                description: 'Comprehensive guide to SEO, social media marketing, content strategy, and campaign analytics.'
+            }
+        ];
+
+        const STORAGE_KEY = 'dls_demo_state_v1';
+        let activeCategory = 'ALL';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { books: SEED_BOOKS, borrows: [], reservations: [], user: null };
+        }
+
+        function saveState(state) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/[&<>"']/g, function(ch) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
             });
         }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function() { el.style.display = 'none'; }, 3000);
+        }
+
+        function renderHeader() {
+            const state = loadState();
+            const badge = document.getElementById('userBadge');
+            const loginBtn = document.getElementById('staffLoginBtn');
+            if (state.user) {
+                badge.style.display = 'flex';
+                loginBtn.style.display = 'none';
+                document.getElementById('userLabel').textContent = state.user.fullName + ' (' + state.user.role + ')';
+            } else {
+                badge.style.display = 'none';
+                loginBtn.style.display = 'inline-flex';
+            }
+        }
+
+        function renderBooks() {
+            const state = loadState();
+            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const filtered = state.books.filter(function(b) {
+                const catMatch = activeCategory === 'ALL' || b.category === activeCategory;
+                const haystack = (b.title + ' ' + b.author + ' ' + b.category + ' ' + b.isbn + ' ' + b.tags).toLowerCase();
+                return catMatch && (!query || haystack.includes(query));
+            });
+
+            const grid = document.getElementById('bookGrid');
+            const empty = document.getElementById('emptyState');
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            grid.innerHTML = filtered.map(function(b) {
+                const avail = b.availableCopies > 0;
+                return '<div class="book-card">' +
+                    '<div class="book-cover" style="background:' + esc(b.gradient) + ';"><i class="' + esc(b.icon) + '"></i></div>' +
+                    '<div class="book-body">' +
+                        '<div class="book-category">' + esc(b.category) + '</div>' +
+                        '<div class="book-title">' + esc(b.title) + '</div>' +
+                        '<div class="book-author">By ' + esc(b.author) + '</div>' +
+                        '<div class="book-desc">' + esc(b.description) + '</div>' +
+                        '<div class="book-meta">' +
+                            '<span>ISBN: ' + esc(b.isbn) + '</span>' +
+                            '<span class="' + (avail ? 'badge-ok' : 'badge-out') + '">' + b.availableCopies + ' / ' + b.totalCopies + ' left</span>' +
+                        '</div>' +
+                        '<div class="card-actions">' +
+                            '<button type="button" class="download-btn" onclick="openBookPreview(' + b.id + ')"><i class="fa-solid fa-eye"></i> Preview &amp; PDF</button>' +
+                            '<button type="button" class="borrow-btn ' + (avail ? '' : 'reserve') + '" onclick="borrowOrReserve(' + b.id + ')">' +
+                                '<i class="fa-solid ' + (avail ? 'fa-book-bookmark' : 'fa-clock') + '"></i> ' + (avail ? 'Borrow' : 'Reserve') +
+                            '</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function filterBooks() { renderBooks(); }
+
+        function selectCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(function(p) {
+                if (p.hasAttribute('data-cat')) p.classList.remove('active');
+            });
+            if (btn) btn.classList.add('active');
+            renderBooks();
+        }
+
+        function resetSearch() {
+            document.getElementById('searchInput').value = '';
+            activeCategory = 'ALL';
+            document.querySelectorAll('.cat-pill').forEach(function(p) {
+                if (p.hasAttribute('data-cat')) {
+                    p.classList.toggle('active', p.getAttribute('data-cat') === 'ALL');
+                }
+            });
+            renderBooks();
+        }
+
+        function openBookPreview(id) {
+            const state = loadState();
+            const book = state.books.find(function(b) { return b.id === id; });
+            if (!book) return;
+            document.getElementById('pmCat').textContent = book.category;
+            document.getElementById('pmTitle').textContent = book.title;
+            document.getElementById('pmMeta').textContent = 'By ' + book.author + ' · ' + book.edition + ' · ISBN ' + book.isbn + ' · ' + book.availableCopies + '/' + book.totalCopies + ' copies available';
+            document.getElementById('pmDesc').textContent = book.description;
+            document.getElementById('pmActions').innerHTML =
+                '<button type="button" class="download-btn" onclick="downloadStudyPdf(' + book.id + ')"><i class="fa-solid fa-file-pdf"></i> Download Syllabus PDF</button>' +
+                '<button type="button" class="borrow-btn" onclick="closeModal(\'previewModal\');borrowOrReserve(' + book.id + ')"><i class="fa-solid fa-journal-arrow-up"></i> ' + (book.availableCopies > 0 ? 'Borrow Copy' : 'Join Waitlist') + '</button>';
+            document.getElementById('previewModal').classList.add('open');
+        }
+
+        function downloadStudyPdf(id) {
+            const state = loadState();
+            const book = state.books.find(function(b) { return b.id === id; });
+            if (!book) return;
+            const summaryText = '%PDF-1.4\n% Digital Library Open Access Preview\n% Title: ' + book.title + '\n% Author: ' + book.author + '\n% ISBN: ' + book.isbn + '\n';
+            const blob = new Blob([summaryText + '\nSummary:\n' + book.description], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = book.title.replace(/[^a-zA-Z0-9]+/g, '_') + '_Preview.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded preview PDF for "' + book.title + '"');
+        }
+
+        function borrowOrReserve(id) {
+            const state = loadState();
+            if (!state.user) {
+                openLoginModal();
+                showToast('Sign in with one click to borrow or reserve books');
+                return;
+            }
+            const book = state.books.find(function(b) { return b.id === id; });
+            if (!book) return;
+
+            if (book.availableCopies > 0) {
+                const already = state.borrows.find(function(r) { return r.bookId === id && r.username === state.user.username && r.status === 'BORROWED'; });
+                if (already) {
+                    showToast('You already have an active borrow for this book.');
+                    return;
+                }
+                book.availableCopies -= 1;
+                state.borrows.unshift({
+                    id: Date.now(),
+                    bookId: id,
+                    title: book.title,
+                    username: state.user.username,
+                    borrowedAt: new Date().toLocaleDateString(),
+                    status: 'BORROWED'
+                });
+                saveState(state);
+                renderBooks();
+                showToast('Borrowed "' + book.title + '" successfully!');
+            } else {
+                const exists = state.reservations.find(function(r) { return r.bookId === id && r.username === state.user.username; });
+                if (exists) {
+                    showToast('You already reserved "' + book.title + '".');
+                    return;
+                }
+                state.reservations.unshift({
+                    id: Date.now(),
+                    bookId: id,
+                    title: book.title,
+                    username: state.user.username,
+                    status: 'PENDING'
+                });
+                saveState(state);
+                showToast('Added reservation for "' + book.title + '"');
+            }
+        }
+
+        function returnDemoBorrow(borrowId) {
+            const state = loadState();
+            const rec = state.borrows.find(function(b) { return b.id === borrowId; });
+            if (!rec || rec.status === 'RETURNED') return;
+            rec.status = 'RETURNED';
+            const book = state.books.find(function(bk) { return bk.id === rec.bookId; });
+            if (book && book.availableCopies < book.totalCopies) book.availableCopies += 1;
+            saveState(state);
+            renderBooks();
+            openAccountDrawer();
+            showToast('Book returned successfully!');
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginErr').style.display = 'none';
+            document.getElementById('loginModal').classList.add('open');
+        }
+
+        function quickLogin(username, password, role, fullName) {
+            const state = loadState();
+            state.user = { username: username, role: role, fullName: fullName };
+            saveState(state);
+            closeModal('loginModal');
+            renderHeader();
+            showToast('Signed in as ' + fullName);
+        }
+
+        function handlePortalLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            const err = document.getElementById('loginErr');
+            const ACCOUNTS = {
+                admin: { pass: 'admin123', role: 'ADMIN', fullName: 'Library Administrator' },
+                librarian: { pass: 'lib123', role: 'LIBRARIAN', fullName: 'College Librarian' },
+                student: { pass: 'student123', role: 'MEMBER', fullName: 'Rohan Sharma (Student)' }
+            };
+            const match = ACCOUNTS[u];
+            if (!match || match.pass !== p) {
+                err.textContent = 'Invalid username or password. Try admin / admin123, librarian / lib123, or student / student123.';
+                err.style.display = 'block';
+                return;
+            }
+            quickLogin(u, p, match.role, match.fullName);
+        }
+
+        function logoutDemo() {
+            const state = loadState();
+            state.user = null;
+            saveState(state);
+            renderHeader();
+            showToast('Signed out');
+        }
+
+        function openAccountDrawer() {
+            const state = loadState();
+            if (!state.user) { openLoginModal(); return; }
+            const isStaff = state.user.role === 'ADMIN' || state.user.role === 'LIBRARIAN';
+            const myBorrows = state.borrows.filter(function(r) { return isStaff || r.username === state.user.username; });
+            let html = '<h4 style="margin:0 0 0.5rem;">Active &amp; Past Borrows (' + myBorrows.length + ')</h4>';
+            if (myBorrows.length === 0) {
+                html += '<p style="color:var(--muted);font-size:0.9rem;">No borrow records yet. Click Borrow on any book card.</p>';
+            } else {
+                html += '<ul style="list-style:none;padding:0;margin:0 0 1rem;">' + myBorrows.map(function(b) {
+                    return '<li style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0;border-bottom:1px solid var(--border);">' +
+                        '<div><strong>' + esc(b.title) + '</strong><br><small style="color:var(--muted);">' + esc(b.username) + ' · ' + esc(b.status) + '</small></div>' +
+                        (b.status === 'BORROWED' ? '<button type="button" class="nav-btn primary" onclick="returnDemoBorrow(' + b.id + ')">Return</button>' : '<span class="badge-ok">Returned</span>') +
+                    '</li>';
+                }).join('') + '</ul>';
+            }
+
+            if (isStaff) {
+                html += '<hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">' +
+                    '<h4 style="margin:0 0 0.6rem;">Add New Book (Staff Catalog Tool)</h4>' +
+                    '<form onsubmit="addDemoBook(event)">' +
+                    '<div class="form-field"><label>Title *</label><input id="newTitle" required placeholder="e.g. Clean Code in Java"></div>' +
+                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">' +
+                        '<div class="form-field"><label>Author *</label><input id="newAuthor" required placeholder="Author name"></div>' +
+                        '<div class="form-field"><label>Total Copies *</label><input id="newCopies" type="number" min="1" value="3" required></div>' +
+                    '</div>' +
+                    '<div class="form-field"><label>Category</label><select id="newCat"><option>Technology</option><option>Ethical Hacking</option><option>Marketing</option></select></div>' +
+                    '<button type="submit" class="download-btn">Add Book to Catalog</button></form>';
+            }
+
+            document.getElementById('portalContent').innerHTML = html;
+            document.getElementById('portalModal').classList.add('open');
+        }
+
+        function addDemoBook(e) {
+            e.preventDefault();
+            const state = loadState();
+            const copies = Math.max(1, parseInt(document.getElementById('newCopies').value, 10) || 1);
+            const title = document.getElementById('newTitle').value.trim();
+            const author = document.getElementById('newAuthor').value.trim();
+            const cat = document.getElementById('newCat').value;
+            state.books.unshift({
+                id: Date.now(),
+                category: cat,
+                title: title,
+                author: author,
+                edition: '1st Edition',
+                isbn: '978-0000' + String(Date.now()).slice(-6),
+                totalCopies: copies,
+                availableCopies: copies,
+                tags: cat,
+                gradient: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)',
+                icon: 'fa-solid fa-book',
+                description: 'Added via Digital Library Staff Portal (' + copies + ' copies stocked).'
+            });
+            saveState(state);
+            renderBooks();
+            closeModal('portalModal');
+            showToast('Added "' + title + '" to catalog!');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        renderHeader();
+        renderBooks();
     </script>
 </body>
 </html>

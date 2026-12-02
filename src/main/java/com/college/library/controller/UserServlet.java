@@ -51,20 +51,26 @@ public class UserServlet extends BaseServlet {
                 }
                 case "toggle" -> {
                     Long id = parseLong(request.getParameter("id"));
-                    if (id != null) {
+                    var currentUser = com.college.library.util.SessionUtil.getLoggedInUser(request);
+                    if (id == null) {
+                        setFlashMessage(request, "danger", "Invalid user ID.");
+                    } else if (currentUser != null && currentUser.getId().equals(id)) {
+                        setFlashMessage(request, "danger", "You cannot deactivate your own active account.");
+                    } else {
                         authService.toggleUserStatus(id);
                         setFlashMessage(request, "success", "User status updated!");
-                    } else {
-                        setFlashMessage(request, "danger", "Invalid user ID.");
                     }
                 }
                 case "delete" -> {
                     Long id = parseLong(request.getParameter("id"));
-                    if (id != null) {
+                    var currentUser = com.college.library.util.SessionUtil.getLoggedInUser(request);
+                    if (id == null) {
+                        setFlashMessage(request, "danger", "Invalid user ID.");
+                    } else if (currentUser != null && currentUser.getId().equals(id)) {
+                        setFlashMessage(request, "danger", "You cannot delete your own active account.");
+                    } else {
                         authService.deleteUser(id);
                         setFlashMessage(request, "success", "User deleted!");
-                    } else {
-                        setFlashMessage(request, "danger", "Invalid user ID.");
                     }
                 }
                 default -> setFlashMessage(request, "danger", "Invalid action specified.");

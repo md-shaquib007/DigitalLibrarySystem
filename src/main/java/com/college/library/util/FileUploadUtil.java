@@ -27,6 +27,11 @@ public final class FileUploadUtil {
         if (!"pdf".equalsIgnoreCase(extension)) {
             throw new LibraryException("Only PDF files are allowed");
         }
+        if (content.length < 5
+                || content[0] != '%' || content[1] != 'P'
+                || content[2] != 'D' || content[3] != 'F' || content[4] != '-') {
+            throw new LibraryException("Invalid PDF file signature");
+        }
 
         try {
             Path uploadDir = Paths.get(uploadBasePath, AppConstants.UPLOAD_DIR);
@@ -46,7 +51,7 @@ public final class FileUploadUtil {
             return;
         }
         try {
-            Path path = Paths.get(uploadBasePath, relativePath);
+            Path path = resolveFilePath(relativePath, uploadBasePath);
             Files.deleteIfExists(path);
         } catch (IOException e) {
             throw new LibraryException("Failed to delete file", e);

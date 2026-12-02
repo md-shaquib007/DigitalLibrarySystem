@@ -39,6 +39,9 @@ public class AuthServlet extends BaseServlet {
 
         try {
             User user = authService.loginStaff(dto);
+            if (request.getSession(false) != null) {
+                request.changeSessionId();
+            }
             SessionUtil.setLoggedInUser(request, user);
             redirect(response, "/dashboard");
         } catch (LibraryException e) {

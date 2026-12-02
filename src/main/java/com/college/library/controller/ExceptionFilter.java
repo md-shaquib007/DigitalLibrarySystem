@@ -29,8 +29,12 @@ public class ExceptionFilter implements Filter {
             httpResponse.sendRedirect(httpRequest.getContextPath() + "/dashboard");
         } catch (Exception e) {
             log.error("Unexpected error", e);
-            response.setContentType("text/html;charset=UTF-8");
-            response.getWriter().write("""
+            if (!response.isCommitted()) {
+                if (response instanceof HttpServletResponse httpResp) {
+                    httpResp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                }
+                response.setContentType("text/html;charset=UTF-8");
+                response.getWriter().write("""
                 <!DOCTYPE html>
                 <html><head><title>Error</title>
                 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -42,6 +46,7 @@ public class ExceptionFilter implements Filter {
                 <a href="%s/dashboard" class="btn btn-primary">Go to Dashboard</a>
                 </div></div></body></html>
                 """.formatted(((HttpServletRequest) request).getContextPath()));
+            }
         }
     }
 }

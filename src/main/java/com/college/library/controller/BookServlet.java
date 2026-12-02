@@ -86,8 +86,8 @@ public class BookServlet extends BaseServlet {
         search.setDigitalOnly("true".equals(request.getParameter("digitalOnly")));
         search.setSortBy(request.getParameter("sortBy") != null ? request.getParameter("sortBy") : "title");
         search.setSortDir(request.getParameter("sortDir") != null ? request.getParameter("sortDir") : "asc");
-        search.setPage(parseInt(request.getParameter("page"), 0));
-        search.setSize(parseInt(request.getParameter("size"), 10));
+        search.setPage(Math.max(0, parseInt(request.getParameter("page"), 0)));
+        search.setSize(Math.min(50, Math.max(1, parseInt(request.getParameter("size"), 10))));
 
         PageResult<Book> pageResult = bookService.searchBooks(search);
 
@@ -122,23 +122,27 @@ public class BookServlet extends BaseServlet {
         model.put("publishers", catalogService.getAllPublishers());
 
         if (id != null) {
-            bookService.getBookById(id).ifPresent(book -> {
-                model.put("book", book);
-                BookDto dto = new BookDto();
-                dto.setId(book.getId());
-                dto.setTitle(book.getTitle());
-                dto.setIsbn(book.getIsbn());
-                dto.setDescription(book.getDescription());
-                dto.setEdition(book.getEdition());
-                dto.setTotalCopies(book.getTotalCopies());
-                dto.setTags(book.getTags());
-                dto.setDigitalAvailable(book.isDigitalAvailable());
-                dto.setCategoryId(book.getCategory().getId());
-                if (book.getPublisher() != null) dto.setPublisherId(book.getPublisher().getId());
-                dto.setAuthorNames(book.getAuthors().stream()
-                        .map(a -> a.getName()).reduce((a, b) -> a + ", " + b).orElse(""));
-                model.put("dto", dto);
-            });
+            Book book = bookService.getBookById(id).orElse(null);
+            if (book == null) {
+                setFlashMessage(request, "danger", "Book not found.");
+                redirect(response, "/books");
+                return;
+            }
+            model.put("book", book);
+            BookDto dto = new BookDto();
+            dto.setId(book.getId());
+            dto.setTitle(book.getTitle());
+            dto.setIsbn(book.getIsbn());
+            dto.setDescription(book.getDescription());
+            dto.setEdition(book.getEdition());
+            dto.setTotalCopies(book.getTotalCopies());
+            dto.setTags(book.getTags());
+            dto.setDigitalAvailable(book.isDigitalAvailable());
+            if (book.getCategory() != null) dto.setCategoryId(book.getCategory().getId());
+            if (book.getPublisher() != null) dto.setPublisherId(book.getPublisher().getId());
+            dto.setAuthorNames(book.getAuthors().stream()
+                    .map(a -> a.getName()).reduce((a, b) -> a + ", " + b).orElse(""));
+            model.put("dto", dto);
         }
 
         addFlashToModel(request, model);

@@ -95,6 +95,20 @@ public class BookService {
         book.setEdition(dto.getEdition());
         book.setTags(dto.getTags());
         book.setCategory(category);
+        book.setDigitalAvailable(dto.isDigitalAvailable() || book.getFilePath() != null);
+
+        int requestedTotal = Math.max(1, dto.getTotalCopies());
+        if (book.getId() == null) {
+            book.setTotalCopies(requestedTotal);
+            book.setAvailableCopies(requestedTotal);
+        } else {
+            int borrowedCopies = Math.max(0, book.getTotalCopies() - book.getAvailableCopies());
+            if (requestedTotal < borrowedCopies) {
+                throw new ValidationException("Total copies cannot be less than currently borrowed copies (" + borrowedCopies + ")");
+            }
+            book.setTotalCopies(requestedTotal);
+            book.setAvailableCopies(requestedTotal - borrowedCopies);
+        }
 
         if (dto.getPublisherId() != null) {
             Publisher publisher = publisherRepository.findById(dto.getPublisherId())
